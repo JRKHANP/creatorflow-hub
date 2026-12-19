@@ -1,9 +1,0 @@
-[
-  {
-    "id": 1,
-    "time": "Setup Complete",
-    "job": "init",
-    "status": "Ready",
-    "detail": "Repository initialized. Add GitHub Secrets and run your first workflow."
-  }
-]
