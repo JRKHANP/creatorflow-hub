@@ -1,0 +1,16 @@
+{
+  "name": "Daily Multi-AI Viral Video Pipeline",
+  "schedule": "Every day at 09:00 UTC",
+  "triggerType": "cron",
+  "webhookKeyword": "FLOW",
+  "autoImproveFromStats": true,
+  "seoModel": "gemini",
+  "scriptModel": "claude",
+  "captionModel": "chatgpt",
+  "targets": {
+    "youtube": true,
+    "facebook": true,
+    "instagram": true
+  },
+  "aiLabel": true
+}
