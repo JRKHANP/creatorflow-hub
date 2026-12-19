@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreatorFlow AI — Multi-AI Automation & Social Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --md-bg: #0f1117;
+      --md-surface: #171a22;
+      --md-surface-high: #1f2430;
+      --md-outline: rgba(255, 255, 255, 0.09);
+      --md-primary: #a8c7fa;
+      --md-primary-container: #284777;
+      --md-on-primary-container: #d6e3ff;
+      --md-tertiary: #6dd58c;
+      --md-tertiary-container: #133c23;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--md-bg);
+      color: #e6e8ef;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .m3-card {
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline);
+      border-radius: 20px;
+    }
+    .m3-card-high {
+      background: var(--md-surface-high);
+      border: 1px solid var(--md-outline);
+      border-radius: 16px;
+    }
+    .m3-btn-primary {
+      background: var(--md-primary);
+      color: #0b2447;
+      font-weight: 700;
+      border-radius: 999px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .m3-btn-primary:active { transform: scale(0.98); }
+    .m3-btn-tonal {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      font-weight: 600;
+      border-radius: 999px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .m3-btn-outline {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--md-outline);
+      color: #dce2f0;
+      font-weight: 600;
+      border-radius: 999px;
+    }
+    .m3-input {
+      background: #11141c;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: #f1f5f9;
+      transition: border-color 0.15s ease;
+    }
+    .m3-input:focus {
+      outline: none;
+      border-color: var(--md-primary);
+    }
+    .nav-active {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container) !important;
+    }
+    .flow-connector {
+      width: 2px;
+      height: 22px;
+      background: linear-gradient(180deg, rgba(168,199,250,0.6), rgba(109,213,140,0.6));
+      margin: 0 auto;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--md-bg); }
+    ::-webkit-scrollbar-thumb { background: #333a48; border-radius: 999px; }
+  </style>
+</head>
+<body class="pb-24 md:pb-10">
+  <!-- Full-Screen User ID & Password Login Gate -->
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: radial-gradient(circle at top, #1b2236 0%, #0f1117 65%);">
+    <div class="m3-card w-full max-w-md p-6 sm:p-7 space-y-5 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background: var(--md-primary-container); color: var(--md-on-primary-container);">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold text-white">CreatorFlow AI</h1>
+          <p class="text-xs text-slate-400">One Login · All Dashboards, Multi-AI &amp; Auto-Upload</p>
+        </div>
+      </div>
+
+      <div class="flex bg-[#11141c] p-1 rounded-full border border-white/10">
+        <button type="button" id="authModeLoginBtn" class="flex-1 py-1.5 rounded-full text-xs font-bold nav-active">Sign In</button>
+        <button type="button" id="authModeRegisterBtn" class="flex-1 py-1.5 rounded-full text-xs font-bold text-slate-400">Create Account</button>
+      </div>
+
+      <form id="authForm" class="space-y-3.5">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-300">User ID</label>
+          <input id="authUserId" type="text" autocomplete="username" required placeholder="e.g. admin" value="admin" class="m3-input w-full px-3.5 py-2.5 text-xs mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-300">Password</label>
+          <div class="relative mt-1">
+            <input id="authPassword" type="password" autocomplete="current-password" required placeholder="Enter password" value="creator123" class="m3-input w-full px-3.5 py-2.5 pr-10 text-xs" />
+            <button type="button" id="togglePwdBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <p id="authErrorMsg" class="hidden text-xs text-red-400 font-medium"></p>
+        <button type="submit" id="authSubmitBtn" class="m3-btn-primary w-full py-2.5 text-xs">Sign In to Workspace</button>
+      </form>
+
+      <div class="m3-card-high p-3 text-[11px] text-slate-300 space-y-1">
+        <p class="font-semibold text-blue-300">Default Demo Login (change anytime via Create Account):</p>
+        <p>User ID: <code class="text-white font-bold">admin</code> · Password: <code class="text-white font-bold">creator123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 border-b border-white/10" style="background: rgba(15, 17, 23, 0.92); backdrop-filter: blur(12px);">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style="background: var(--md-primary-container); color: var(--md-on-primary-container);">
+          <i data-lucide="workflow" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold text-white truncate">CreatorFlow AI</h1>
+            <span id="dataSourceBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">Sample Data</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">GitHub Pages + Actions · Multi-AI · YT / FB / IG</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-[#171a22] p-1 rounded-full border border-white/10">
+        <button type="button" data-tab="dashboards" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 transition">Dashboards</button>
+        <button type="button" data-tab="autonomous" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 transition">Autonomous</button>
+        <button type="button" data-tab="aichats" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 transition">AI Chats</button>
+        <button type="button" data-tab="workflows" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 transition">Workflows</button>
+        <button type="button" data-tab="growth" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 transition">Multi-AI Lab</button>
+        <button type="button" data-tab="upload" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 transition">Auto-Upload</button>
+        <button type="button" data-tab="github" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 transition">1-Click Connect</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="syncNowBtn" class="m3-btn-tonal px-3 py-2 text-xs flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Sync Stats</span>
+        </button>
+        <button type="button" id="runWorkflowTopBtn" class="m3-btn-primary px-3.5 py-2 text-xs flex items-center gap-1.5">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Run Auto-Post</span>
+        </button>
+        <button type="button" id="signOutBtn" title="Sign Out" class="m3-btn-outline px-2.5 py-2 text-xs flex items-center gap-1">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span id="currentUserBadge" class="hidden sm:inline">admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="appMain" class="max-w-6xl mx-auto px-4 py-5 space-y-5"></main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-white/10 px-1 pt-2 pb-2.5 grid grid-cols-7" style="background: #151821;">
+    <button type="button" data-tab="dashboards" class="mob-tab-btn flex flex-col items-center gap-1 text-slate-400">
+      <div class="mob-pill px-2.5 py-1 rounded-full"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></div>
+      <span class="text-[9px] font-medium">Stats</span>
+    </button>
+    <button type="button" data-tab="autonomous" class="mob-tab-btn flex flex-col items-center gap-1 text-slate-400"><div class="mob-pill rounded-full px-3 py-1"><i data-lucide="brain-circuit" class="w-4 h-4"></i></div><span class="text-[9px] font-medium">Agent</span></button>
+    <button type="button" data-tab="aichats" class="mob-tab-btn flex flex-col items-center gap-1 text-slate-400">
+      <div class="mob-pill px-2.5 py-1 rounded-full"><i data-lucide="messages-square" class="w-4 h-4"></i></div>
+      <span class="text-[9px] font-medium">AI Chats</span>
+    </button>
+    <button type="button" data-tab="workflows" class="mob-tab-btn flex flex-col items-center gap-1 text-slate-400">
+      <div class="mob-pill px-2.5 py-1 rounded-full"><i data-lucide="git-branch" class="w-4 h-4"></i></div>
+      <span class="text-[9px] font-medium">Flows</span>
+    </button>
+    <button type="button" data-tab="growth" class="mob-tab-btn flex flex-col items-center gap-1 text-slate-400">
+      <div class="mob-pill px-2.5 py-1 rounded-full"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+      <span class="text-[9px] font-medium">Growth</span>
+    </button>
+    <button type="button" data-tab="upload" class="mob-tab-btn flex flex-col items-center gap-1 text-slate-400">
+      <div class="mob-pill px-2.5 py-1 rounded-full"><i data-lucide="upload-cloud" class="w-4 h-4"></i></div>
+      <span class="text-[9px] font-medium">Upload</span>
+    </button>
+    <button type="button" data-tab="github" class="mob-tab-btn flex flex-col items-center gap-1 text-slate-400">
+      <div class="mob-pill px-2.5 py-1 rounded-full"><i data-lucide="link-2" class="w-4 h-4"></i></div>
+      <span class="text-[9px] font-medium">Connect</span>
+    </button>
+  </nav>
+
+  <!-- Snackbar Toast -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-100 text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap"></div>
+
+  <!-- Export JSON / Prompt Modal -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="m3-card w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 id="exportModalTitle" class="text-sm font-bold text-white">Export Configuration</h2>
+          <p id="exportModalSub" class="text-[11px] text-slate-400">Save to your GitHub repo or copy directly</p>
+        </div>
+        <button type="button" id="closeExportModalBtn" class="w-8 h-8 rounded-full m3-btn-outline flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 bg-[#0b0d12]">
+        <pre id="exportModalContent" class="text-[11px] text-emerald-300 font-mono whitespace-pre-wrap break-words"></pre>
+      </div>
+      <div class="px-5 py-3 border-t border-white/10 flex items-center justify-end gap-2">
+        <button type="button" id="copyExportBtn" class="m3-btn-primary px-4 py-2 text-xs flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "creatorflow_ai_hub_v1";
+
+    const DEFAULT_STATS = {
+      lastSynced: "Sample Preview · Connect GitHub to Sync Live",
+      source: "sample",
+      labels: ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"],
+      youtube: {
+        channelName: "PromptDesk AI",
+        subscribers: 12480,
+        views28d: 184200,
+        watchHours28d: 3120,
+        avgRetentionPct: 71.4,
+        ctrPct: 6.8,
+        dailyViews: [18200, 21400, 24900, 23100, 29800, 32100, 34700],
+        topVideos: [
+          { id: "yt1", title: "3 AI Prompts That Replace 2 Hours of Work", views: 64200, retention: 78, ctr: 8.4, status: "Winner" },
+          { id: "yt2", title: "Stop Using ChatGPT Wrong in 2026", views: 41900, retention: 69, ctr: 7.1, status: "Growing" },
+          { id: "yt3", title: "Free Automation Tools Overview", views: 4820, retention: 38, ctr: 2.9, status: "Repackage" }
+        ]
+      },
+      facebook: {
+        pageName: "PromptDesk AI Page",
+        followers: 9340,
+        reach28d: 142600,
+        threeSecHoldPct: 64.2,
+        shares28d: 1840,
+        recommendationStatus: "Recommended",
+        dailyReach: [14100, 16800, 19500, 18900, 22400, 24800, 26100],
+        topReels: [
+          { id: "fb1", title: "Automate Your Morning With Free AI", views: 52300, hold3s: 71, shares: 812, status: "Winner" },
+          { id: "fb2", title: "5 Hidden Phone Shortcuts", views: 28400, hold3s: 62, shares: 405, status: "Growing" },
+          { id: "fb3", title: "Weekly AI News Digest", views: 3100, hold3s: 34, shares: 19, status: "Repackage" }
+        ]
+      },
+      instagram: {
+        handle: "@promptdesk.ai",
+        followers: 15890,
+        accountsReached28d: 211500,
+        reelPlays28d: 268400,
+        saves28d: 6420,
+        dmTriggersSent: 418,
+        dailyPlays: [26500, 31200, 35400, 33900, 42100, 47800, 51500],
+        topReels: [
+          { id: "ig1", title: "Comment 'FLOW' for the Free Prompt Pack", plays: 94100, saves: 2940, dms: 289, status: "Winner" },
+          { id: "ig2", title: "Gemini + Claude + ChatGPT Trick", plays: 61800, saves: 1720, dms: 129, status: "Growing" },
+          { id: "ig3", title: "Desk Setup Tour", plays: 5200, saves: 84, dms: 0, status: "Repackage" }
+        ]
+      }
+    };
+
+    const DEFAULT_STATE = {
+      activeTab: "dashboards",
+      activePlatform: "all",
+      github: {
+        owner: "",
+        repo: "",
+        token: "",
+        oauthBackendUrl: ""
+      },
+      oneLogin: {
+        googleConnected: false,
+        metaConnected: false,
+        geminiConnected: true,
+        chatgptConnected: true,
+        claudeConnected: true,
+        managedAiEnabled: true,
+        showOwnerSettings: false
+      },
+      aiChatProvider: "gemini",
+      aiChats: [
+        { id: 901, provider: "gemini", title: "YouTube Shorts SEO & Trending Keywords", time: "Today · 08:40", messages: [
+          { role: "user", text: "Give me 5 high-CTR YouTube Shorts titles for free AI automation tools." },
+          { role: "ai", text: "1. Stop Doing This Manually (Free AI Workflow)\n2. 3 Free AI Tools That Save 2 Hours Every Day\n3. I Replaced 3 Paid Apps With 1 Free Automation" }
+        ]},
+        { id: 902, provider: "claude", title: "High-Retention 45s Spoken Script", time: "Yesterday · 19:15", messages: [
+          { role: "user", text: "Rewrite my intro hook so viewers don't drop off in the first 3 seconds." },
+          { role: "ai", text: "Cut 'Hey guys today I want to show you...' and start immediately with: 'You are wasting 2 hours every single day posting videos one by one—here is the 1-click fix.'" }
+        ]},
+        { id: 903, provider: "chatgpt", title: "Instagram Comment-to-DM Funnel Copy", time: "2 days ago", messages: [
+          { role: "user", text: "Write a short IG Reel caption + auto-DM reply for keyword FLOW." },
+          { role: "ai", text: "Caption: Comment 'FLOW' and I'll send you the exact free automation checklist.\nAuto-DM: Hey! Here is your step-by-step CreatorFlow guide." }
+        ]}
+      ],
+      activeChatId: 901,
+      workflow: {
+        name: "Daily Multi-AI Viral Video Pipeline",
+        schedule: "Every day at 09:00 UTC",
+        triggerType: "cron",
+        webhookKeyword: "FLOW",
+        filterMinScore: 80,
+        aiChainMode: "chain_all",
+        seoModel: "gemini",
+        scriptModel: "claude",
+        captionModel: "chatgpt",
+        targets: { youtube: true, facebook: true, instagram: true },
+        aiLabel: true,
+        autoImproveFromStats: true
+      },
+      growth: {
+        topic: "3 Free AI Automations That Save 2 Hours Every Day",
+        draftHook: "Today I want to show you some cool AI automation tools you can try.",
+        draftScript: "Most creators spend hours editing and posting videos one by one. With a simple free workflow, you can write, optimize, and publish to YouTube, Facebook, and Instagram automatically.",
+        selectedProvider: "chain_all",
+        improvedResult: null
+      },
+      uploadQueue: [
+        { id: 101, title: "3 AI Prompts That Replace 2 Hours of Work", status: "Scheduled · Tomorrow 18:00", yt: true, fb: true, ig: true, aiLabel: true },
+        { id: 102, title: "Zero-Cost Faceless Automation Workflow", status: "Ready to Auto-Post", yt: true, fb: true, ig: true, aiLabel: true }
+      ],
+      dmRules: [
+        { id: 201, platform: "Instagram", keyword: "FLOW", reply: "Hey! Here is the free workflow guide & prompt checklist you asked for.", enabled: true, sentCount: 289 },
+        { id: 202, platform: "Facebook", keyword: "GUIDE", reply: "Sent! Check your inbox for the step-by-step setup link.", enabled: true, sentCount: 129 }
+      ],
+      logs: [
+        { id: 1, time: "Today · 09:00", job: "sync-dashboards.yml", status: "Success", detail: "Updated YT, FB Page & IG metrics in data/stats.json" },
+        { id: 2, time: "Yesterday · 18:00", job: "auto-grow-and-upload.yml", status: "Success", detail: "Chained Gemini + Claude + ChatGPT -> Uploaded to YT, FB, IG" }
+      ],
+      checklist: {
+        repoCreated: false,
+        filesUploaded: false,
+        pagesEnabled: false,
+        secretsAdded: false,
+        firstSyncRun: false
+      }
+    };
+
+    let stats = JSON.parse(JSON.stringify(DEFAULT_STATS));
+    let state = loadState();
+    let localVideo = { name: "", url: "" };
+    let growthChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          github: { ...DEFAULT_STATE.github, ...(parsed.github || {}) },
+          workflow: {
+            ...DEFAULT_STATE.workflow,
+            ...(parsed.workflow || {}),
+            targets: { ...DEFAULT_STATE.workflow.targets, ...((parsed.workflow && parsed.workflow.targets) || {}) }
+          },
+          growth: { ...DEFAULT_STATE.growth, ...(parsed.growth || {}) },
+          checklist: { ...DEFAULT_STATE.checklist, ...(parsed.checklist || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("Copy failed — select text manually");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openExportModal(title, sub, content) {
+      document.getElementById("exportModalTitle").textContent = title;
+      document.getElementById("exportModalSub").textContent = sub;
+      document.getElementById("exportModalContent").textContent = content;
+      document.getElementById("exportModal").classList.remove("hidden");
+    }
+
+    function workerBase() {
+      let v = "";
+      try { v = localStorage.getItem("cf_auto_worker_url") || ""; } catch (e) {}
+      return (v || state.github.oauthBackendUrl || "").trim().replace(/\/$/, "");
+    }
+    function workerKey() {
+      try { return (localStorage.getItem("cf_auto_access_key") || "").trim(); } catch (e) { return ""; }
+    }
+    async function startOAuth(provider, label) {
+      const base = workerBase(), key = workerKey();
+      if (!base.startsWith("https://") || !key) { showToast("Set Worker URL + access key in the Autonomous tab first"); return false; }
+      try {
+        const r = await fetch(base + "/auth/" + provider + "/start", { method: "POST", headers: { "Content-Type": "application/json", "X-CreatorFlow-Key": key }, body: JSON.stringify({ returnTo: window.location.origin + window.location.pathname }) });
+        const d = await r.json();
+        if (!r.ok || !d.url) throw new Error(d.error || "Could not start " + label + " sign-in");
+        window.open(d.url, "_blank", "noopener,noreferrer");
+        showToast("Opening " + label + " consent screen...");
+      } catch (e) { showToast(e.message); }
+      return true;
+    }
+
+    function fp(v) { return v === null || v === undefined || v === "" || Number.isNaN(Number(v)) ? "n/a" : v + "%"; }
+    function nz(v) { return Number(v) || 0; }
+    function fmtNum(n) {
+      if (n === null || n === undefined || n === "") return "n/a";
+      const num = Number(n) || 0;
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
+      if (num >= 1000) return (num / 1000).toFixed(1) + "K";
+      return String(num);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setDataBadge(text, cls) {
+      const badge = document.getElementById("dataSourceBadge");
+      if (badge) { badge.textContent = text; badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 " + cls; }
+    }
+    function adoptStats(s, label, cls) {
+      if (!(s && s.youtube && s.facebook && s.instagram)) return false;
+      stats = { labels: [], errors: [], notes: [], ...s };
+      if (!stats.labels || !stats.labels.length) stats.labels = ["D-6", "D-5", "D-4", "D-3", "D-2", "D-1", "Today"];
+      stats.source = "live";
+      setDataBadge(label, cls);
+      return true;
+    }
+    async function workerFetch(path, opts = {}) {
+      const base = workerBase(), key = workerKey();
+      if (!base.startsWith("https://") || !key) throw new Error("Set Worker URL + access key in the Autonomous tab first");
+      const r = await fetch(base + path, { ...opts, headers: { "Content-Type": "application/json", "X-CreatorFlow-Key": key, ...(opts.headers || {}) } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ("Worker returned " + r.status));
+      return d;
+    }
+    async function refreshConnections() {
+      try {
+        const c = await workerFetch("/api/connections");
+        state.oneLogin = { ...(state.oneLogin || {}), googleConnected: !!c.googleConnected, metaConnected: !!c.metaConnected };
+        saveState();
+      } catch (e) {}
+    }
+    async function syncFromWorker() {
+      showToast("Syncing from YouTube, Facebook & Instagram APIs…");
+      try {
+        const d = await workerFetch("/api/sync", { method: "POST", body: "{}" });
+        adoptStats(d, "Live API Sync", "bg-emerald-500/15 text-emerald-300 border-emerald-500/25");
+        render();
+        showToast(d.throttled ? "Synced less than a minute ago — showing saved data" : (d.errors && d.errors.length ? "Synced with problems — see the banner" : "Stats synced!"));
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function tryLoadHostedJson() {
+      // 1) Real data from your Worker (YouTube + Meta APIs)
+      try {
+        const d = await workerFetch("/api/stats");
+        if (!d.empty && adoptStats(d, "Live API Sync", "bg-emerald-500/15 text-emerald-300 border-emerald-500/25")) { /* loaded */ }
+      } catch (e) {}
+      await refreshConnections();
+      // 2) Fallback: data/stats.json from the repo (ignored while it is still the untouched placeholder)
+      if (stats.source !== "live" && window.location.protocol === "https:") {
+        try {
+          const res = await fetch("./data/stats.json", { cache: "no-store" });
+          if (res.ok) {
+            const j = await res.json();
+            if (j && !String(j.lastSynced || "").startsWith("Initial Setup")) adoptStats(j, "GitHub JSON", "bg-blue-500/20 text-blue-300 border-blue-500/30");
+          }
+        } catch (e) {}
+      }
+      try {
+        const logRes = await fetch("./data/logs.json", { cache: "no-store" });
+        if (logRes.ok) {
+          const liveLogs = await logRes.json();
+          if (Array.isArray(liveLogs) && liveLogs.length) state.logs = liveLogs;
+        }
+      } catch (e) {}
+      render();
+    }
+
+    async function triggerGitHubWorkflow(workflowFile, friendlyName) {
+      const { owner, repo, token } = state.github;
+      if (!owner || !repo || !token) {
+        state.activeTab = "github";
+        saveState();
+        render();
+        showToast("Add GitHub Username, Repo & Token in Host & Sync first");
+        return;
+      }
+      showToast("Triggering " + friendlyName + " on GitHub Actions...");
+      try {
+        const resp = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`, {
+          method: "POST",
+          headers: {
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ ref: "main" })
+        });
+        if (resp.status === 204 || resp.ok) {
+          state.logs.unshift({
+            id: Date.now(),
+            time: "Just now",
+            job: workflowFile,
+            status: "Triggered",
+            detail: friendlyName + " queued on GitHub Actions runner"
+          });
+          saveState();
+          render();
+          showToast(friendlyName + " started on GitHub Actions!");
+        } else {
+          showToast("GitHub returned " + resp.status + " — check token & repo name");
+        }
+      } catch (e) {
+        showToast("Connect from your hosted GitHub Pages URL to trigger Actions");
+      }
+    }
+
+    function runLocalGrowthOptimizer() {
+      const topic = state.growth.topic.trim() || "AI Productivity Automation";
+      const hook = state.growth.draftHook.trim();
+      const weakOpeners = ["today i want", "hey guys", "in this video", "welcome back", "here are some"];
+      const hasWeakOpener = weakOpeners.some(w => hook.toLowerCase().includes(w));
+      const baseScore = hasWeakOpener ? 42 : 68;
+      const newScore = Math.min(96, baseScore + 34);
+
+      const bestYt = stats.youtube.topVideos[0]?.title || "3 AI Prompts That Replace 2 Hours of Work";
+      const bestIg = stats.instagram.topReels[0]?.title || "Comment 'FLOW' for the Free Prompt Pack";
+
+      state.growth.improvedResult = {
+        providerLabel: state.growth.selectedProvider === "chain_all"
+          ? "Gemini (SEO) + Claude (Hook/Script) + ChatGPT (Captions/CTA)"
+          : state.growth.selectedProvider.toUpperCase(),
+        beforeScore: baseScore,
+        afterScore: newScore,
+        dataInsight: `Modeled on your #1 YouTube winner (${stats.youtube.topVideos[0]?.retention || 78}% retention: "${bestYt}") and top IG Reel ("${bestIg}").`,
+        hookOptions: [
+          `Stop doing this manually — ${topic.toLowerCase()} in under 60 seconds.`,
+          `Most creators waste 2 hours a day because they skip this 1 free workflow.`,
+          `I replaced 3 paid apps with 1 free automation — watch what happens in 30 seconds.`
+        ],
+        ytTitle: `${topic} (100% Free Setup)`,
+        ytTags: "ai automation, youtube shorts automation, free ai tools 2026, faceless channel workflow, gemini claude chatgpt, creator productivity",
+        fbCaption: `Still uploading to YouTube, Facebook, and Instagram one by one? Save this 60-second setup and share it with a creator friend who needs more hours back.`,
+        igCaption: `Comment "${state.workflow.webhookKeyword || "FLOW"}" and I'll send you the exact free automation checklist.\n\n#aiautomation #contentcreator #reelsgrowth #aitools #productivityhacks`
+      };
+      saveState();
+      render();
+      showToast("Hook, script & platform SEO upgraded!");
+    }
+
+    function buildMultiAiPrompt() {
+      return `Act as a 3-expert YouTube Shorts, Facebook Reels, and Instagram Reels growth team.
+Use my channel data:
+- YouTube top performer: "${stats.youtube.topVideos[0]?.title}" (${fp(stats.youtube.topVideos[0]?.retention)} retention, ${fp(stats.youtube.topVideos[0]?.ctr)} CTR)
+- Facebook 3-sec hold avg: ${fp(stats.facebook.threeSecHoldPct)}
+- Instagram top CTA: "${stats.instagram.topReels[0]?.title}" (${fmtNum(stats.instagram.topReels[0]?.dms)} DMs)
+
+Topic: ${state.growth.topic}
+Current Hook: ${state.growth.draftHook}
+Current Script: ${state.growth.draftScript}
+
+Return:
+1. Three high-retention 3-second hooks (no slow intros)
+2. Tightened 45-second spoken script with pacing cues
+3. YouTube SEO Title (under 58 chars) + 12 search tags
+4. Facebook share-trigger caption
+5. Instagram keyword caption + Comment-to-DM CTA using keyword "${state.workflow.webhookKeyword}"`;
+    }
+
+    function renderSyncIssues() {
+      const errs = Array.isArray(stats.errors) ? stats.errors : [];
+      const notes = Array.isArray(stats.notes) ? stats.notes : [];
+      if (!errs.length && !notes.length) return "";
+      return `<section class="m3-card p-3.5 space-y-1.5" style="border-color: rgba(245, 158, 11, 0.3);">
+        ${errs.map(e => `<p class="text-xs text-amber-300"><b>Sync problem:</b> ${escapeHtml(e)}</p>`).join("")}
+        ${notes.length ? `<details><summary class="text-[11px] text-slate-400 cursor-pointer">${notes.length} data note${notes.length > 1 ? "s" : ""} (metrics Meta/YouTube did not provide)</summary>${notes.map(n => `<p class="text-[11px] text-slate-400 mt-1">${escapeHtml(n)}</p>`).join("")}</details>` : ""}
+      </section>`;
+    }
+
+    function renderDashboards() {
+      const totalViews = nz(stats.youtube.views28d) + nz(stats.facebook.reach28d) + nz(stats.instagram.reelPlays28d);
+      const totalFollowers = nz(stats.youtube.subscribers) + nz(stats.facebook.followers) + nz(stats.instagram.followers);
+      const activePlat = state.activePlatform;
+
+      const lowPerformers = [
+        ...stats.youtube.topVideos.filter(v => v.status === "Repackage").map(v => ({ plat: "YouTube", title: v.title, metric: `${fp(v.ctr)} CTR · ${fp(v.retention)} Ret.` })),
+        ...stats.facebook.topReels.filter(v => v.status === "Repackage").map(v => ({ plat: "Facebook", title: v.title, metric: `${fp(v.hold3s)} 3s Hold` })),
+        ...stats.instagram.topReels.filter(v => v.status === "Repackage").map(v => ({ plat: "Instagram", title: v.title, metric: `${fmtNum(v.saves)} Saves` }))
+      ];
+
+      return `
+        ${renderSyncIssues()}
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="m3-card p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>28-Day Total Reach</span>
+              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <p class="text-2xl font-extrabold text-white mt-2">${fmtNum(totalViews)}</p>
+            <p class="text-[11px] text-emerald-300 mt-1">YT + FB Page + IG Reels</p>
+          </div>
+          <div class="m3-card p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>Combined Audience</span>
+              <i data-lucide="users" class="w-4 h-4 text-blue-300"></i>
+            </div>
+            <p class="text-2xl font-extrabold text-white mt-2">${fmtNum(totalFollowers)}</p>
+            <p class="text-[11px] text-slate-400 mt-1">Synced: ${escapeHtml(stats.lastSynced)}</p>
+          </div>
+          <div class="m3-card p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>YT Retention / FB 3s</span>
+              <i data-lucide="activity" class="w-4 h-4 text-purple-300"></i>
+            </div>
+            <p class="text-2xl font-extrabold text-white mt-2">${fp(stats.youtube.avgRetentionPct)} / ${fp(stats.facebook.threeSecHoldPct)}</p>
+            <p class="text-[11px] text-slate-400 mt-1">Feeds Multi-AI Hook Optimizer</p>
+          </div>
+          <div class="m3-card p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>Auto-DMs &amp; Saves</span>
+              <i data-lucide="message-circle" class="w-4 h-4 text-pink-300"></i>
+            </div>
+            <p class="text-2xl font-extrabold text-white mt-2">${fmtNum(stats.instagram.dmTriggersSent)} DMs</p>
+            <p class="text-[11px] text-pink-300 mt-1">${fmtNum(stats.instagram.saves28d)} IG Saves · ${fmtNum(stats.facebook.shares28d)} FB Shares</p>
+          </div>
+        </section>
+
+        <!-- Platform Filter + Live Chart -->
+        <section class="m3-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Native Cross-Platform Performance</h2>
+              <p class="text-xs text-slate-400">All YT, FB Page &amp; IG stats rendered directly here from GitHub Actions</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-[#11141c] p-1 rounded-full border border-white/10">
+              ${[["all", "All 3"], ["yt", "YouTube"], ["fb", "Facebook"], ["ig", "Instagram"]].map(([k, lbl]) => `
+                <button type="button" data-plat-filter="${k}" class="px-3 py-1 rounded-full text-xs font-semibold transition ${activePlat === k ? "nav-active" : "text-slate-400"}">${lbl}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="growthChart"></canvas>
+          </div>
+        </section>
+
+        <!-- 3 Native Platform Dashboards -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          ${(activePlat === "all" || activePlat === "yt") ? `
+          <div class="m3-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center font-extrabold text-xs">YT</span>
+                <div>
+                  <h3 class="text-xs font-bold text-white">${escapeHtml(stats.youtube.channelName)}</h3>
+                  <p class="text-[11px] text-slate-400">YouTube Channel Dashboard</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-red-300">${fmtNum(stats.youtube.subscribers)} subs</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">28d Views</p><p class="text-sm font-bold text-white">${fmtNum(stats.youtube.views28d)}</p></div>
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">Watch Hrs</p><p class="text-sm font-bold text-white">${fmtNum(stats.youtube.watchHours28d)}</p></div>
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">Avg CTR</p><p class="text-sm font-bold text-emerald-300">${fp(stats.youtube.ctrPct)}</p></div>
+            </div>
+            <div class="space-y-2">
+              ${stats.youtube.topVideos.map(v => `
+                <div class="m3-card-high p-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-white truncate">${escapeHtml(v.title)}</p>
+                    <p class="text-[10px] text-slate-400">${fmtNum(v.views)} views · ${fp(v.retention)} ret · ${fp(v.ctr)} CTR</p>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${v.status === "Repackage" ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/15 text-emerald-300"}">${escapeHtml(v.status)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>` : ""}
+
+          ${(activePlat === "all" || activePlat === "fb") ? `
+          <div class="m3-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-extrabold text-xs">FB</span>
+                <div>
+                  <h3 class="text-xs font-bold text-white">${escapeHtml(stats.facebook.pageName)}</h3>
+                  <p class="text-[11px] text-slate-400">Facebook Page Dashboard</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-blue-300">${fmtNum(stats.facebook.followers)} fans</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">28d Reach</p><p class="text-sm font-bold text-white">${fmtNum(stats.facebook.reach28d)}</p></div>
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">3s Hold</p><p class="text-sm font-bold text-emerald-300">${fp(stats.facebook.threeSecHoldPct)}</p></div>
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">Shares</p><p class="text-sm font-bold text-white">${fmtNum(stats.facebook.shares28d)}</p></div>
+            </div>
+            <div class="space-y-2">
+              ${stats.facebook.topReels.map(r => `
+                <div class="m3-card-high p-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-white truncate">${escapeHtml(r.title)}</p>
+                    <p class="text-[10px] text-slate-400">${fmtNum(r.views)} views · ${fp(r.hold3s)} 3s · ${fmtNum(r.shares)} shares</p>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${r.status === "Repackage" ? "bg-amber-500/20 text-amber-300" : "bg-blue-500/15 text-blue-300"}">${escapeHtml(r.status)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>` : ""}
+
+          ${(activePlat === "all" || activePlat === "ig") ? `
+          <div class="m3-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-pink-500/20 text-pink-400 flex items-center justify-center font-extrabold text-xs">IG</span>
+                <div>
+                  <h3 class="text-xs font-bold text-white">${escapeHtml(stats.instagram.handle)}</h3>
+                  <p class="text-[11px] text-slate-400">Instagram Account Stats</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-pink-300">${fmtNum(stats.instagram.followers)} fol.</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">Reel Plays</p><p class="text-sm font-bold text-white">${fmtNum(stats.instagram.reelPlays28d)}</p></div>
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">Saves</p><p class="text-sm font-bold text-emerald-300">${fmtNum(stats.instagram.saves28d)}</p></div>
+              <div class="m3-card-high p-2.5"><p class="text-[10px] text-slate-400">Auto-DMs</p><p class="text-sm font-bold text-pink-300">${fmtNum(stats.instagram.dmTriggersSent)}</p></div>
+            </div>
+            <div class="space-y-2">
+              ${stats.instagram.topReels.map(r => `
+                <div class="m3-card-high p-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-white truncate">${escapeHtml(r.title)}</p>
+                    <p class="text-[10px] text-slate-400">${fmtNum(r.plays)} plays · ${fmtNum(r.saves)} saves · ${fmtNum(r.dms)} DMs</p>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${r.status === "Repackage" ? "bg-amber-500/20 text-amber-300" : "bg-pink-500/15 text-pink-300"}">${escapeHtml(r.status)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>` : ""}
+        </section>
+
+        <!-- Underperformer Auto-Repackage Bar -->
+        <section class="m3-card p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3" style="border-color: rgba(245, 158, 11, 0.3);">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+              <h3 class="text-xs font-bold text-white">Auto-Growth Alert: ${lowPerformers.length} Posts Ready to Repackage</h3>
+            </div>
+            <p class="text-xs text-slate-400">${lowPerformers.map(p => `${p.plat}: "${p.title}" (${p.metric})`).join(" · ")}</p>
+          </div>
+          <button type="button" id="sendRepackageToAiBtn" class="m3-btn-primary px-4 py-2 text-xs shrink-0">Auto-Fix in Multi-AI Lab</button>
+        </section>
+      `;
+    }
+
+    function renderAiChats() {
+      const prov = state.aiChatProvider || "gemini";
+      const chats = (state.aiChats || []).filter(c => prov === "all" || c.provider === prov);
+      const activeChat = (state.aiChats || []).find(c => c.id === state.activeChatId) || chats[0] || null;
+      const provMeta = {
+        gemini: { name: "Gemini", color: "text-indigo-300", badge: "bg-indigo-500/20 text-indigo-300", webUrl: "https://gemini.google.com/app" },
+        chatgpt: { name: "ChatGPT", color: "text-emerald-300", badge: "bg-emerald-500/20 text-emerald-300", webUrl: "https://chatgpt.com/" },
+        claude: { name: "Claude", color: "text-amber-300", badge: "bg-amber-500/20 text-amber-300", webUrl: "https://claude.ai/chats" }
+      };
+
+      return `
+        <section class="m3-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Unified AI Chat Hub (No User API Keys)</h2>
+            <p class="text-xs text-slate-400">Your saved Gemini, ChatGPT &amp; Claude threads under your login — plus 1-click access to your web chat history</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${[["all", "All AIs"], ["gemini", "Gemini"], ["chatgpt", "ChatGPT"], ["claude", "Claude"]].map(([k, lbl]) => `
+              <button type="button" data-chat-prov="${k}" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${prov === k ? "nav-active" : "m3-btn-outline"}">${lbl}</button>
+            `).join("")}
+            <button type="button" id="newAiChatBtn" class="m3-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Chat
+            </button>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Left: Saved Previous Chats List -->
+          <div class="m3-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white">Previous Saved Chats (${chats.length})</h3>
+              <button type="button" id="importPastChatBtn" class="text-[11px] font-semibold text-blue-300 hover:underline">+ Import Chat</button>
+            </div>
+            <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              ${chats.length ? chats.map(c => {
+                const pm = provMeta[c.provider] || provMeta.gemini;
+                const selected = activeChat && activeChat.id === c.id;
+                return `
+                  <button type="button" data-open-chat="${c.id}" class="w-full text-left p-3 rounded-xl border transition ${selected ? "bg-[#242b3d] border-blue-400/50" : "m3-card-high border-white/10"}">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pm.badge}">${pm.name}</span>
+                      <span class="text-[10px] text-slate-400">${escapeHtml(c.time)}</span>
+                    </div>
+                    <p class="text-xs font-bold text-white truncate mt-1.5">${escapeHtml(c.title)}</p>
+                    <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(c.messages[c.messages.length - 1]?.text || "")}</p>
+                  </button>
+                `;
+              }).join("") : `<p class="text-xs text-slate-400 py-6 text-center">No saved chats for this AI yet. Click New Chat.</p>`}
+            </div>
+            <div class="pt-2 border-t border-white/10 space-y-1.5">
+              <p class="text-[10px] text-slate-400">Open your native web history (1-click):</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-open-web-chat="https://gemini.google.com/app" class="m3-btn-outline py-1.5 text-[10px]">Gemini Web</button>
+                <button type="button" data-open-web-chat="https://chatgpt.com/" class="m3-btn-outline py-1.5 text-[10px]">ChatGPT Web</button>
+                <button type="button" data-open-web-chat="https://claude.ai/chats" class="m3-btn-outline py-1.5 text-[10px]">Claude Web</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Active Conversation Window -->
+          <div class="m3-card p-4 lg:col-span-2 flex flex-col justify-between min-h-[380px] space-y-3">
+            ${activeChat ? `
+              <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${(provMeta[activeChat.provider] || provMeta.gemini).badge}">${(provMeta[activeChat.provider] || provMeta.gemini).name}</span>
+                    <h3 class="text-xs font-bold text-white truncate">${escapeHtml(activeChat.title)}</h3>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Saved automatically under your User ID · Zero API key needed</p>
+                </div>
+                <button type="button" id="sendChatToGrowthBtn" class="m3-btn-tonal px-3 py-1.5 text-[11px] shrink-0">Use in Growth Lab</button>
+              </div>
+
+              <div class="flex-1 space-y-2.5 overflow-y-auto max-h-72 pr-1">
+                ${activeChat.messages.map(m => `
+                  <div class="flex ${m.role === "user" ? "justify-end" : "justify-start"}">
+                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs whitespace-pre-line ${m.role === "user" ? "bg-[#284777] text-white" : "m3-card-high text-slate-200"}">${escapeHtml(m.text)}</div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <form id="aiChatSendForm" class="flex items-center gap-2 pt-2 border-t border-white/10">
+                <input id="aiChatMessageInput" type="text" placeholder="Message ${(provMeta[activeChat.provider] || provMeta.gemini).name} (saved to your account)..." class="m3-input flex-1 px-3.5 py-2.5 text-xs" />
+                <button type="submit" class="m3-btn-primary px-4 py-2.5 text-xs shrink-0">Send</button>
+              </form>
+            ` : `<div class="flex-1 flex items-center justify-center text-xs text-slate-400">Select or start a chat on the left.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderWorkflows() {
+      const wf = state.workflow;
+      return `
+        <section class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Visual Automation Builder</h2>
+            <p class="text-xs text-slate-400">Combines Make.com visual routing, Zapier AI blocks, Pabbly zero-fee utilities &amp; Uplika publishing</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="exportWorkflowJsonBtn" class="m3-btn-outline px-3.5 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Export workflows.json
+            </button>
+            <button type="button" id="triggerPipelineBtn" class="m3-btn-primary px-4 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i> Run Pipeline Now
+            </button>
+          </div>
+        </section>
+
+        <!-- Visual Node Canvas -->
+        <section class="m3-card p-5 space-y-1" style="background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 20px 20px;">
+          <!-- Node 1: Trigger -->
+          <div class="max-w-xl mx-auto m3-card-high p-4 border-l-4 border-l-blue-400 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300">1. Trigger Node (Make / Zapier)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200">GitHub Actions</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select id="wfTriggerType" class="m3-input px-3 py-2 text-xs">
+                <option value="cron" ${wf.triggerType === "cron" ? "selected" : ""}>Scheduled Cron (Daily Auto-Post)</option>
+                <option value="manual" ${wf.triggerType === "manual" ? "selected" : ""}>1-Tap Manual Dispatch</option>
+                <option value="comment" ${wf.triggerType === "comment" ? "selected" : ""}>Comment Keyword Trigger (Auto-DM)</option>
+              </select>
+              <input id="wfSchedule" type="text" value="${escapeHtml(wf.schedule)}" class="m3-input px-3 py-2 text-xs" placeholder="Cron schedule label" />
+            </div>
+          </div>
+
+          <div class="flow-connector"></div>
+
+          <!-- Node 2: Pabbly-style Free Utility & Filter -->
+          <div class="max-w-xl mx-auto m3-card-high p-4 border-l-4 border-l-amber-400 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">2. Growth Filter &amp; Formatter (Pabbly Zero-Fee)</span>
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                <input id="wfAutoImprove" type="checkbox" ${wf.autoImproveFromStats ? "checked" : ""} class="accent-emerald-400" />
+                Auto-read stats.json
+              </label>
+            </div>
+            <p class="text-xs text-slate-400">Injects your top-performing YouTube retention hooks, FB 3-second hold winners, and IG DM keywords into the AI prompt before generation.</p>
+          </div>
+
+          <div class="flow-connector"></div>
+
+          <!-- Node 3: Multi-AI Chain -->
+          <div class="max-w-xl mx-auto m3-card-high p-4 border-l-4 border-l-purple-400 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300">3. Multi-AI Engine (Gemini + Claude + ChatGPT)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200">3-Model Chain</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="bg-[#11141c] p-2.5 rounded-xl border border-white/10">
+                <p class="text-[10px] text-slate-400">SEO &amp; Trends</p>
+                <select id="wfSeoModel" class="bg-transparent text-xs font-bold text-indigo-300 w-full mt-1 focus:outline-none">
+                  <option value="gemini" ${wf.seoModel === "gemini" ? "selected" : ""}>Gemini</option>
+                  <option value="chatgpt" ${wf.seoModel === "chatgpt" ? "selected" : ""}>ChatGPT</option>
+                  <option value="claude" ${wf.seoModel === "claude" ? "selected" : ""}>Claude</option>
+                </select>
+              </div>
+              <div class="bg-[#11141c] p-2.5 rounded-xl border border-white/10">
+                <p class="text-[10px] text-slate-400">Script &amp; Hook</p>
+                <select id="wfScriptModel" class="bg-transparent text-xs font-bold text-amber-300 w-full mt-1 focus:outline-none">
+                  <option value="claude" ${wf.scriptModel === "claude" ? "selected" : ""}>Claude</option>
+                  <option value="gemini" ${wf.scriptModel === "gemini" ? "selected" : ""}>Gemini</option>
+                  <option value="chatgpt" ${wf.scriptModel === "chatgpt" ? "selected" : ""}>ChatGPT</option>
+                </select>
+              </div>
+              <div class="bg-[#11141c] p-2.5 rounded-xl border border-white/10">
+                <p class="text-[10px] text-slate-400">Captions &amp; DM CTA</p>
+                <select id="wfCaptionModel" class="bg-transparent text-xs font-bold text-emerald-300 w-full mt-1 focus:outline-none">
+                  <option value="chatgpt" ${wf.captionModel === "chatgpt" ? "selected" : ""}>ChatGPT</option>
+                  <option value="claude" ${wf.captionModel === "claude" ? "selected" : ""}>Claude</option>
+                  <option value="gemini" ${wf.captionModel === "gemini" ? "selected" : ""}>Gemini</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-connector"></div>
+
+          <!-- Node 4: Multi-Branch Publisher Router -->
+          <div class="max-w-xl mx-auto m3-card-high p-4 border-l-4 border-l-emerald-400 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">4. Multi-Channel Router (Uplika + Playwright)</span>
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                <input id="wfAiLabel" type="checkbox" ${wf.aiLabel ? "checked" : ""} class="accent-emerald-400" />
+                AI Content Label
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${[["youtube", "YouTube Shorts"], ["facebook", "FB Page Reels"], ["instagram", "IG Reels"]].map(([k, lbl]) => `
+                <button type="button" data-wf-target="${k}" class="p-2.5 rounded-xl text-xs font-bold border transition ${wf.targets[k] ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-200" : "bg-[#11141c] border-white/10 text-slate-400"}">
+                  ${wf.targets[k] ? "● " : "○ "}${lbl}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <!-- Execution Logs -->
+        <section class="m3-card p-4 space-y-3">
+          <h3 class="text-xs font-bold text-white">Recent GitHub Actions Execution Log</h3>
+          <div class="space-y-2">
+            ${state.logs.map(l => `
+              <div class="m3-card-high p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-white truncate">${escapeHtml(l.job)} — <span class="text-slate-300 font-normal">${escapeHtml(l.detail)}</span></p>
+                  <p class="text-[10px] text-slate-400">${escapeHtml(l.time)}</p>
+                </div>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 shrink-0">${escapeHtml(l.status)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGrowthLab() {
+      const gh = state.github;
+      const g = state.growth;
+      const res = g.improvedResult;
+      const ol = state.oneLogin || { googleConnected: false, metaConnected: false, managedAiEnabled: true };
+      return `
+        <section class="m3-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">One-Login Account Hub (Zero JSON Files · Zero User API Keys)</h2>
+              <p class="text-xs text-slate-400">End users sign in once with OAuth — your backend proxy handles YouTube, Facebook, Instagram &amp; Multi-AI permissions automatically.</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300">OAuth 2.0 + Managed AI</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="m3-card-high p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Google (YouTube + Gemini)</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ol.googleConnected ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-700 text-slate-300"}">${ol.googleConnected ? "Connected" : "Not Linked"}</span>
+              </div>
+              <p class="text-[11px] text-slate-400">1-click Google OAuth grants YouTube Analytics, Shorts upload &amp; Gemini access.</p>
+              <button type="button" id="connectGoogleOAuthBtn" class="m3-btn-primary w-full py-2 text-xs">${ol.googleConnected ? "Reconnect Google" : "Continue with Google"}</button>
+            </div>
+            <div class="m3-card-high p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Meta (FB Page + Instagram)</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ol.metaConnected ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-700 text-slate-300"}">${ol.metaConnected ? "Connected" : "Not Linked"}</span>
+              </div>
+              <p class="text-[11px] text-slate-400">1-click Meta Login grants FB Page Reels, IG Professional Insights &amp; Auto-DM permissions.</p>
+              <button type="button" id="connectMetaOAuthBtn" class="m3-btn-tonal w-full py-2 text-xs">${ol.metaConnected ? "Reconnect Meta" : "Continue with Facebook / IG"}</button>
+            </div>
+            <div class="m3-card-high p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Managed Multi-AI Gateway</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ol.managedAiEnabled ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-700 text-slate-300"}">${ol.managedAiEnabled ? "Active" : "Off"}</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Gemini + ChatGPT + Claude routed via your Worker backend — users never paste API keys.</p>
+              <input id="oauthBackendUrlInput" type="url" value="${escapeHtml(gh.oauthBackendUrl || "")}" placeholder="https://your-worker.workers.dev" class="m3-input w-full px-3 py-1.5 text-[11px]" />
+            </div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="m3-card p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-white">Multi-AI Script, Hook &amp; SEO Auto-Improver</h2>
+              <p class="text-xs text-slate-400">Uses Gemini, ChatGPT &amp; Claude together with your channel stats to maximize retention</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${[["chain_all", "All 3 Chain"], ["gemini", "Gemini"], ["chatgpt", "ChatGPT"], ["claude", "Claude"]].map(([k, lbl]) => `
+                <button type="button" data-ai-prov="${k}" class="py-2 px-2.5 rounded-xl text-xs font-bold border transition ${g.selectedProvider === k ? "nav-active border-blue-400/50" : "bg-[#11141c] border-white/10 text-slate-400"}">${lbl}</button>
+              `).join("")}
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-[11px] font-semibold text-slate-300">Video Topic</label>
+              <input id="growthTopicInput" type="text" value="${escapeHtml(g.topic)}" class="m3-input w-full px-3 py-2.5 text-xs" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-[11px] font-semibold text-slate-300">Current First 3-Second Hook</label>
+              <input id="growthHookInput" type="text" value="${escapeHtml(g.draftHook)}" class="m3-input w-full px-3 py-2.5 text-xs" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-[11px] font-semibold text-slate-300">Draft Spoken Script</label>
+              <textarea id="growthScriptInput" rows="4" class="m3-input w-full px-3 py-2.5 text-xs">${escapeHtml(g.draftScript)}</textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="runOptimizerBtn" class="m3-btn-primary px-4 py-2.5 text-xs flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Auto-Improve Hook &amp; SEO
+              </button>
+              <button type="button" id="copyMultiAiPromptBtn" class="m3-btn-tonal px-4 py-2.5 text-xs flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy 3-AI Prompt
+              </button>
+            </div>
+
+            <!-- Zero-API Direct Open Bar -->
+            <div class="pt-2 border-t border-white/10 space-y-2">
+              <p class="text-[11px] text-slate-400">Zero-API Direct Login (copies your data-backed prompt first):</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-open-ai="https://gemini.google.com/app" class="m3-btn-outline py-2 text-xs">Open Gemini</button>
+                <button type="button" data-open-ai="https://chatgpt.com/" class="m3-btn-outline py-2 text-xs">Open ChatGPT</button>
+                <button type="button" data-open-ai="https://claude.ai/new" class="m3-btn-outline py-2 text-xs">Open Claude</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optimized Output Panel -->
+          <div class="m3-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Optimized Output &amp; Score</h3>
+              ${res ? `<span class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Score: ${res.beforeScore} → ${res.afterScore}/100</span>` : `<span class="text-[11px] text-slate-400">Click Auto-Improve to generate</span>`}
+            </div>
+
+            ${res ? `
+              <div class="m3-card-high p-3 text-[11px] text-blue-200 space-y-1">
+                <p class="font-bold">AI Engine: ${escapeHtml(res.providerLabel)}</p>
+                <p class="text-slate-300">${escapeHtml(res.dataInsight)}</p>
+              </div>
+
+              <div class="space-y-2">
+                <p class="text-[11px] font-bold text-emerald-300 uppercase">3 High-Retention Hooks</p>
+                ${res.hookOptions.map((h, idx) => `
+                  <div class="m3-card-high p-2.5 flex items-center justify-between gap-2">
+                    <p class="text-xs text-white">${idx + 1}. ${escapeHtml(h)}</p>
+                    <button type="button" data-copy-val="${escapeHtml(h)}" class="text-[11px] text-blue-300 font-semibold shrink-0">Copy</button>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="space-y-2">
+                <div class="m3-card-high p-3 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-red-300">YouTube SEO Title &amp; Tags</span>
+                    <button type="button" data-copy-val="${escapeHtml(res.ytTitle + "\n\nTags: " + res.ytTags)}" class="text-[11px] text-blue-300 font-semibold">Copy</button>
+                  </div>
+                  <p class="text-xs font-bold text-white">${escapeHtml(res.ytTitle)}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(res.ytTags)}</p>
+                </div>
+                <div class="m3-card-high p-3 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-blue-300">Facebook Share Caption</span>
+                    <button type="button" data-copy-val="${escapeHtml(res.fbCaption)}" class="text-[11px] text-blue-300 font-semibold">Copy</button>
+                  </div>
+                  <p class="text-xs text-slate-200">${escapeHtml(res.fbCaption)}</p>
+                </div>
+                <div class="m3-card-high p-3 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-pink-300">Instagram Caption + Auto-DM CTA</span>
+                    <button type="button" data-copy-val="${escapeHtml(res.igCaption)}" class="text-[11px] text-blue-300 font-semibold">Copy</button>
+                  </div>
+                  <p class="text-xs text-slate-200 whitespace-pre-line">${escapeHtml(res.igCaption)}</p>
+                </div>
+              </div>
+
+              <button type="button" id="queueOptimizedBtn" class="m3-btn-tonal w-full py-2.5 text-xs">Add Optimized Video to Auto-Upload Queue</button>
+            ` : `
+              <div class="h-64 flex flex-col items-center justify-center text-center text-slate-400 space-y-2 border border-dashed border-white/10 rounded-2xl p-6">
+                <i data-lucide="wand-2" class="w-8 h-8 text-blue-300"></i>
+                <p class="text-xs font-semibold text-white">Ready to Upgrade Your Draft</p>
+                <p class="text-[11px] max-w-xs">Click <strong>Auto-Improve Hook &amp; SEO</strong> to benchmark your draft against your top YT, FB, and IG winners.</p>
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderUploadHub() {
+      return `
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Local Video Picker & Queue -->
+          <div class="m3-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-white">Auto-Upload Queue (Zero Drive)</h2>
+                <p class="text-xs text-slate-400">Pick a video directly from your device or let GitHub Actions render &amp; upload</p>
+              </div>
+              <label class="m3-btn-tonal px-3.5 py-2 text-xs cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Pick Video
+                <input id="localVideoPicker" type="file" accept="video/*" class="hidden" />
+              </label>
+            </div>
+
+            ${localVideo.url ? `
+              <div class="m3-card-high p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-emerald-300 truncate">${escapeHtml(localVideo.name)}</span>
+                  <button type="button" id="clearVideoBtn" class="text-slate-400 hover:text-white text-[11px]">Remove</button>
+                </div>
+                <video src="${localVideo.url}" controls class="w-full max-h-56 rounded-xl bg-black"></video>
+              </div>
+            ` : ""}
+
+            <div class="space-y-2.5">
+              ${state.uploadQueue.map(item => `
+                <div class="m3-card-high p-3.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</p>
+                    <p class="text-[11px] text-slate-400">${escapeHtml(item.status)} · ${[item.yt && "YT", item.fb && "FB", item.ig && "IG"].filter(Boolean).join(" + ")}</p>
+                  </div>
+                  <button type="button" data-del-queue="${item.id}" class="text-xs text-slate-400 hover:text-red-300 shrink-0">Delete</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Uplika-Style Comment-to-DM Rules -->
+          <div class="m3-card p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-white">Comment-to-DM Automations (Uplika Style)</h2>
+              <p class="text-xs text-slate-400">Auto-DM links or prompt packs when viewers comment a keyword on your Reels</p>
+            </div>
+            <div class="space-y-2.5">
+              ${state.dmRules.map(rule => `
+                <div class="m3-card-high p-3.5 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${rule.platform === "Instagram" ? "bg-pink-500/20 text-pink-300" : "bg-blue-500/20 text-blue-300"}">${escapeHtml(rule.platform)}</span>
+                      <span class="text-xs font-bold text-white">Keyword: "${escapeHtml(rule.keyword)}"</span>
+                    </div>
+                    <button type="button" data-toggle-dm="${rule.id}" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${rule.enabled ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-700 text-slate-300"}">${rule.enabled ? "Active" : "Paused"}</button>
+                  </div>
+                  <p class="text-xs text-slate-300">${escapeHtml(rule.reply)}</p>
+                  <p class="text-[10px] text-slate-400">${rule.sentCount} automated DMs sent</p>
+                </div>
+              `).join("")}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-white/10">
+              <input id="newDmKeyword" type="text" placeholder="Keyword (e.g. AI)" class="m3-input px-3 py-2 text-xs" />
+              <input id="newDmReply" type="text" placeholder="Auto-DM message..." class="m3-input px-3 py-2 text-xs sm:col-span-2" />
+            </div>
+            <button type="button" id="addDmRuleBtn" class="m3-btn-primary w-full py-2.5 text-xs">Add Comment-to-DM Rule</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGitHubHost() {
+      const gh = state.github;
+      const ol = state.oneLogin || {};
+      const c = state.checklist;
+      const steps = [
+        ["repoCreated", "1. Create a free GitHub account & new repository (e.g. creatorflow-hub)"],
+        ["filesUploaded", "2. Upload all files from CreatorFlow-GitHub-Site.zip into your repo"],
+        ["pagesEnabled", "3. Go to Settings → Pages → Deploy from branch (main / root) to get your free URL"],
+        ["secretsAdded", "4. Add YT_AUTH_JSON, FB_AUTH_JSON, IG_AUTH_JSON & optional AI keys in Settings → Secrets → Actions"],
+        ["firstSyncRun", "5. Open Actions tab → Run 'Sync YT/FB/IG Dashboards' once to populate live stats.json"]
+      ];
+      const completed = steps.filter(([k]) => c[k]).length;
+
+      return `
+        <section class="m3-card p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xs font-bold text-white">Site Owner Settings (One-Time Setup Only)</h3>
+            <p class="text-[11px] text-slate-400">Regular users never open this — they only use the 1-click Connect buttons above.</p>
+          </div>
+          <button type="button" id="toggleOwnerSettingsBtn" class="m3-btn-outline px-3.5 py-1.5 text-xs shrink-0">${ol.showOwnerSettings ? "Hide Owner Setup" : "Owner Setup"}</button>
+        </section>
+
+        <section class="${ol.showOwnerSettings ? "grid" : "hidden"} grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="m3-card p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-white">Connect Your GitHub Repo (1-Tap Triggers)</h2>
+              <p class="text-xs text-slate-400">Saved locally in your browser so you can trigger GitHub Actions from this page</p>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="text-[11px] font-semibold text-slate-300">GitHub Username</label>
+                <input id="ghOwnerInput" type="text" value="${escapeHtml(gh.owner)}" placeholder="e.g. yourusername" class="m3-input w-full px-3 py-2.5 text-xs mt-1" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-300">Repository Name</label>
+                <input id="ghRepoInput" type="text" value="${escapeHtml(gh.repo)}" placeholder="e.g. creatorflow-hub" class="m3-input w-full px-3 py-2.5 text-xs mt-1" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-300">GitHub Personal Access Token (Actions: Read &amp; Write)</label>
+                <input id="ghTokenInput" type="password" value="${escapeHtml(gh.token)}" placeholder="github_pat_..." class="m3-input w-full px-3 py-2.5 text-xs mt-1" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="saveGhBtn" class="m3-btn-primary px-4 py-2 text-xs">Save Connection</button>
+              <button type="button" id="testSyncActionBtn" class="m3-btn-tonal px-4 py-2 text-xs">Trigger Sync Stats Action</button>
+            </div>
+          </div>
+
+          <div class="m3-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-white">GitHub Pages Hosting Checklist</h2>
+                <p class="text-xs text-slate-400">100% free hosting — works from Android Chrome</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">${completed}/${steps.length}</span>
+            </div>
+            <div class="space-y-2">
+              ${steps.map(([k, label]) => `
+                <label class="m3-card-high p-3 flex items-start gap-2.5 cursor-pointer">
+                  <input type="checkbox" data-check-step="${k}" ${c[k] ? "checked" : ""} class="mt-0.5 accent-emerald-400" />
+                  <span class="text-xs ${c[k] ? "line-through text-slate-400" : "text-slate-200"}">${escapeHtml(label)}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("growthChart");
+      if (!canvas || typeof Chart === "undefined") return;
+      if (growthChartInstance) {
+        growthChartInstance.destroy();
+        growthChartInstance = null;
+      }
+      const p = state.activePlatform;
+      const datasets = [];
+      if (p === "all" || p === "yt") {
+        datasets.push({
+          label: "YouTube Views",
+          data: stats.youtube.dailyViews,
+          borderColor: "#f87171",
+          backgroundColor: "rgba(248,113,113,0.12)",
+          tension: 0.35,
+          fill: true
+        });
+      }
+      if (p === "all" || p === "fb") {
+        datasets.push({
+          label: "Facebook Reach",
+          data: stats.facebook.dailyReach,
+          borderColor: "#60a5fa",
+          backgroundColor: "rgba(96,165,250,0.12)",
+          tension: 0.35,
+          fill: true
+        });
+      }
+      if (p === "all" || p === "ig") {
+        datasets.push({
+          label: "Instagram Plays",
+          data: stats.instagram.dailyPlays,
+          borderColor: "#f472b6",
+          backgroundColor: "rgba(244,114,182,0.12)",
+          tension: 0.35,
+          fill: true
+        });
+      }
+      growthChartInstance = new Chart(canvas, {
+        type: "line",
+        data: { labels: stats.labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#cbd5e1", font: { size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
+            y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } }
+          }
+        }
+      });
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-plat-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activePlatform = btn.dataset.platFilter;
+          saveState();
+          render();
+        });
+      });
+
+      const sendRepackage = document.getElementById("sendRepackageToAiBtn");
+      if (sendRepackage) {
+        sendRepackage.addEventListener("click", () => {
+          const weak = stats.youtube.topVideos.find(v => v.status === "Repackage");
+          if (weak) state.growth.topic = weak.title;
+          state.activeTab = "growth";
+          saveState();
+          render();
+          runLocalGrowthOptimizer();
+        });
+      }
+
+      // Workflows
+      const wfTrigger = document.getElementById("wfTriggerType");
+      if (wfTrigger) wfTrigger.addEventListener("change", e => { state.workflow.triggerType = e.target.value; saveState(); });
+      const wfSchedule = document.getElementById("wfSchedule");
+      if (wfSchedule) wfSchedule.addEventListener("input", e => { state.workflow.schedule = e.target.value; saveState(); });
+      const wfAutoImp = document.getElementById("wfAutoImprove");
+      if (wfAutoImp) wfAutoImp.addEventListener("change", e => { state.workflow.autoImproveFromStats = e.target.checked; saveState(); });
+      const wfSeo = document.getElementById("wfSeoModel");
+      if (wfSeo) wfSeo.addEventListener("change", e => { state.workflow.seoModel = e.target.value; saveState(); });
+      const wfScript = document.getElementById("wfScriptModel");
+      if (wfScript) wfScript.addEventListener("change", e => { state.workflow.scriptModel = e.target.value; saveState(); });
+      const wfCap = document.getElementById("wfCaptionModel");
+      if (wfCap) wfCap.addEventListener("change", e => { state.workflow.captionModel = e.target.value; saveState(); });
+      const wfAiLabel = document.getElementById("wfAiLabel");
+      if (wfAiLabel) wfAiLabel.addEventListener("change", e => { state.workflow.aiLabel = e.target.checked; saveState(); });
+
+      document.querySelectorAll("[data-wf-target]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.wfTarget;
+          state.workflow.targets[k] = !state.workflow.targets[k];
+          saveState();
+          render();
+        });
+      });
+
+      const expWfBtn = document.getElementById("exportWorkflowJsonBtn");
+      if (expWfBtn) {
+        expWfBtn.addEventListener("click", () => {
+          openExportModal("data/workflows.json", "Paste into your GitHub repo's data/workflows.json", JSON.stringify(state.workflow, null, 2));
+        });
+      }
+      const trigPipeBtn = document.getElementById("triggerPipelineBtn");
+      if (trigPipeBtn) trigPipeBtn.addEventListener("click", () => triggerGitHubWorkflow("auto-grow-and-upload.yml", "Auto-Grow & Upload"));
+
+      // Growth Lab
+      document.querySelectorAll("[data-ai-prov]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.growth.selectedProvider = btn.dataset.aiProv;
+          saveState();
+          render();
+        });
+      });
+      const gTopic = document.getElementById("growthTopicInput");
+      if (gTopic) gTopic.addEventListener("input", e => { state.growth.topic = e.target.value; saveState(); });
+      const gHook = document.getElementById("growthHookInput");
+      if (gHook) gHook.addEventListener("input", e => { state.growth.draftHook = e.target.value; saveState(); });
+      const gScript = document.getElementById("growthScriptInput");
+      if (gScript) gScript.addEventListener("input", e => { state.growth.draftScript = e.target.value; saveState(); });
+
+      const runOptBtn = document.getElementById("runOptimizerBtn");
+      if (runOptBtn) runOptBtn.addEventListener("click", runLocalGrowthOptimizer);
+      const copyPromptBtn = document.getElementById("copyMultiAiPromptBtn");
+      if (copyPromptBtn) copyPromptBtn.addEventListener("click", () => copyText(buildMultiAiPrompt(), "Multi-AI growth prompt copied!"));
+
+      document.querySelectorAll("[data-open-ai]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          copyText(buildMultiAiPrompt(), "Prompt copied — paste into AI chat");
+          window.open(btn.dataset.openAi, "_blank", "noopener,noreferrer");
+        });
+      });
+
+      document.querySelectorAll("[data-copy-val]").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.copyVal, "Copied to clipboard!"));
+      });
+
+      const queueOptBtn = document.getElementById("queueOptimizedBtn");
+      if (queueOptBtn) {
+        queueOptBtn.addEventListener("click", () => {
+          state.uploadQueue.unshift({
+            id: Date.now(),
+            title: state.growth.improvedResult?.ytTitle || state.growth.topic,
+            status: "Ready for GitHub Actions Auto-Post",
+            yt: state.workflow.targets.youtube,
+            fb: state.workflow.targets.facebook,
+            ig: state.workflow.targets.instagram,
+            aiLabel: state.workflow.aiLabel
+          });
+          state.activeTab = "upload";
+          saveState();
+          render();
+          showToast("Added to Auto-Upload Queue!");
+        });
+      }
+
+      // Upload Hub
+      const vidPicker = document.getElementById("localVideoPicker");
+      if (vidPicker) {
+        vidPicker.addEventListener("change", e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          if (localVideo.url) URL.revokeObjectURL(localVideo.url);
+          localVideo = { name: f.name, url: URL.createObjectURL(f) };
+          render();
+          showToast("Video loaded locally!");
+        });
+      }
+      const clearVid = document.getElementById("clearVideoBtn");
+      if (clearVid) {
+        clearVid.addEventListener("click", () => {
+          if (localVideo.url) URL.revokeObjectURL(localVideo.url);
+          localVideo = { name: "", url: "" };
+          render();
+        });
+      }
+      document.querySelectorAll("[data-del-queue]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.uploadQueue = state.uploadQueue.filter(i => i.id !== Number(btn.dataset.delQueue));
+          saveState();
+          render();
+        });
+      });
+      document.querySelectorAll("[data-toggle-dm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const r = state.dmRules.find(x => x.id === Number(btn.dataset.toggleDm));
+          if (r) { r.enabled = !r.enabled; saveState(); render(); }
+        });
+      });
+      const addDmBtn = document.getElementById("addDmRuleBtn");
+      if (addDmBtn) {
+        addDmBtn.addEventListener("click", () => {
+          const kw = document.getElementById("newDmKeyword")?.value.trim();
+          const rep = document.getElementById("newDmReply")?.value.trim();
+          if (!kw || !rep) { showToast("Enter both keyword and auto-DM message"); return; }
+          state.dmRules.unshift({ id: Date.now(), platform: "Instagram", keyword: kw.toUpperCase(), reply: rep, enabled: true, sentCount: 0 });
+          saveState();
+          render();
+          showToast("Comment-to-DM rule added!");
+        });
+      }
+
+      // GitHub Host Tab
+      const saveGh = document.getElementById("saveGhBtn");
+      if (saveGh) {
+        saveGh.addEventListener("click", () => {
+          state.github.owner = document.getElementById("ghOwnerInput")?.value.trim() || "";
+          state.github.repo = document.getElementById("ghRepoInput")?.value.trim() || "";
+          state.github.token = document.getElementById("ghTokenInput")?.value.trim() || "";
+          const _urlEl = document.getElementById("oauthBackendUrlInput"); if (_urlEl) state.github.oauthBackendUrl = _urlEl.value.trim();
+          saveState();
+          showToast("Repo & OAuth backend settings saved!");
+        });
+      }
+      const workerUrlInput = document.getElementById("oauthBackendUrlInput");
+      if (workerUrlInput) workerUrlInput.addEventListener("change", e => {
+        const v = e.target.value.trim().replace(/\/$/, "");
+        state.github.oauthBackendUrl = v;
+        try { localStorage.setItem("cf_auto_worker_url", v); } catch (err) {}
+        saveState();
+        showToast("Worker URL saved");
+      });
+      const connectGoogleBtn = document.getElementById("connectGoogleOAuthBtn");
+      if (connectGoogleBtn) connectGoogleBtn.addEventListener("click", () => startOAuth("google", "Google"));
+      const connectMetaBtn = document.getElementById("connectMetaOAuthBtn");
+      if (connectMetaBtn) connectMetaBtn.addEventListener("click", () => startOAuth("meta", "Meta (FB + IG)"));
+      const testSync = document.getElementById("testSyncActionBtn");
+      if (testSync) testSync.addEventListener("click", () => triggerGitHubWorkflow("sync-dashboards.yml", "Sync YT/FB/IG Dashboards"));
+
+      document.querySelectorAll("[data-check-step]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          state.checklist[cb.dataset.checkStep] = cb.checked;
+          saveState();
+          render();
+        });
+      });
+
+      const toggleOwnerBtn = document.getElementById("toggleOwnerSettingsBtn");
+      if (toggleOwnerBtn) {
+        toggleOwnerBtn.addEventListener("click", () => {
+          state.oneLogin = { ...(state.oneLogin || {}), showOwnerSettings: !state.oneLogin?.showOwnerSettings };
+          saveState();
+          render();
+        });
+      }
+
+      // AI Chats tab events
+      document.querySelectorAll("[data-chat-prov]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.aiChatProvider = btn.dataset.chatProv;
+          saveState();
+          render();
+        });
+      });
+      document.querySelectorAll("[data-open-chat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeChatId = Number(btn.dataset.openChat);
+          saveState();
+          render();
+        });
+      });
+      document.querySelectorAll("[data-open-web-chat]").forEach(btn => {
+        btn.addEventListener("click", () => window.open(btn.dataset.openWebChat, "_blank", "noopener,noreferrer"));
+      });
+      const newChatBtn = document.getElementById("newAiChatBtn");
+      if (newChatBtn) {
+        newChatBtn.addEventListener("click", () => {
+          const prov = state.aiChatProvider === "all" ? "gemini" : (state.aiChatProvider || "gemini");
+          const id = Date.now();
+          state.aiChats.unshift({
+            id,
+            provider: prov,
+            title: "New " + prov.toUpperCase() + " Growth Thread",
+            time: "Just now",
+            messages: [{ role: "ai", text: "Connected to " + prov.toUpperCase() + " (no API key needed). Ask for hooks, scripts, SEO tags, or comment replies." }]
+          });
+          state.activeChatId = id;
+          saveState();
+          render();
+        });
+      }
+      const importPastBtn = document.getElementById("importPastChatBtn");
+      if (importPastBtn) {
+        importPastBtn.addEventListener("click", () => {
+          const prov = state.aiChatProvider === "all" ? "gemini" : (state.aiChatProvider || "gemini");
+          const id = Date.now();
+          state.aiChats.unshift({
+            id,
+            provider: prov,
+            title: "Imported " + prov.toUpperCase() + " Thread",
+            time: "Imported",
+            messages: [{ role: "user", text: "Paste your previous chat text below to save it permanently under your User ID." }]
+          });
+          state.activeChatId = id;
+          saveState();
+          render();
+          showToast("Created import slot — paste your past chat in the input below!");
+        });
+      }
+      const sendToGrowthBtn = document.getElementById("sendChatToGrowthBtn");
+      if (sendToGrowthBtn) {
+        sendToGrowthBtn.addEventListener("click", () => {
+          const active = (state.aiChats || []).find(c => c.id === state.activeChatId);
+          if (active && active.messages.length) {
+            state.growth.draftScript = active.messages[active.messages.length - 1].text;
+            state.activeTab = "growth";
+            saveState();
+            render();
+            showToast("Loaded chat into Multi-AI Growth Lab!");
+          }
+        });
+      }
+      const aiChatForm = document.getElementById("aiChatSendForm");
+      if (aiChatForm) {
+        aiChatForm.addEventListener("submit", async e => {
+          e.preventDefault();
+          const inp = document.getElementById("aiChatMessageInput");
+          const text = (inp?.value || "").trim();
+          if (!text) return;
+          const active = (state.aiChats || []).find(c => c.id === state.activeChatId);
+          if (!active) return;
+          active.messages.push({ role: "user", text });
+          if (active.title.startsWith("New ")) active.title = text.slice(0, 42);
+          active.time = "Just now";
+          inp.value = "";
+          saveState();
+          render();
+
+          const base = workerBase();
+          const key = workerKey();
+          if (base && base.startsWith("https://") && key) {
+            try {
+              const r = await fetch(base + "/api/ai/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CreatorFlow-Key": key },
+                body: JSON.stringify({ provider: active.provider, chatId: active.id, message: text })
+              });
+              const d = await r.json().catch(() => ({}));
+              active.messages.push({ role: "ai", text: r.ok ? (d.reply || "(empty reply)") : ("[Worker error " + r.status + "] " + (d.error || "request failed")) });
+              saveState();
+              render();
+              return;
+            } catch (err) {
+              active.messages.push({ role: "ai", text: "[Could not reach your Worker: " + err.message + "]" });
+              saveState();
+              render();
+              return;
+            }
+          }
+          active.messages.push({
+            role: "ai",
+            text: `[${active.provider.toUpperCase()} Saved Thread] Got it! Strong hook angle for "${text.slice(0, 40)}": start with a bold 3-second outcome, cut filler intros, and end with a Comment-to-DM CTA. (Offline placeholder, not a real AI answer. Set Worker URL + access key in the Autonomous tab for live replies.)`
+          });
+          saveState();
+          render();
+        });
+      }
+    }
+
+
+    function renderAutonomous() {
+      return `
+      <section class="space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div><p class="text-xs uppercase tracking-widest text-blue-300 font-bold">Personal AI command center</p>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Autonomous Orchestrator</h2>
+          <p class="text-sm text-slate-400 mt-1">Describe the outcome. CreatorFlow plans the work and chooses the AI model and agents automatically.</p></div>
+          <span class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Hybrid intelligence · Approval gates</span>
+        </div>
+        <div class="m3-card p-4 sm:p-5 space-y-3">
+          <label class="text-sm font-bold text-white">What should CreatorFlow do?</label>
+          <textarea id="autoTaskInput" rows="4" class="m3-input w-full p-3 text-sm" placeholder="Example: Research 5 trending AI topics, draft a YouTube script and title, create a thumbnail brief, and prepare a publishing checklist."></textarea>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="text-xs text-slate-400">Execution mode</label><select id="autoMode" class="m3-input w-full p-2.5 mt-1 text-sm"><option value="mixed">Mixed — approval for sensitive actions</option><option value="autonomous">Autonomous — safe tasks execute without approval</option></select></div>
+            <div><label class="text-xs text-slate-400">AI provider strategy</label><select id="autoStrategy" class="m3-input w-full p-2.5 mt-1 text-sm"><option value="hybrid">Hybrid — automatically choose Gemini / OpenAI / Claude</option><option value="cost">Cost-conscious</option><option value="quality">Quality-first</option></select></div>
+          </div>
+          <div class="flex flex-wrap gap-2"><button id="autoPlanBtn" class="m3-btn-primary px-5 py-2.5 text-sm"> <i data-lucide="brain-circuit" class="w-4 h-4 inline mr-1"></i> Plan my task</button><span id="autoStatus" class="text-xs text-slate-400 self-center">No task running</span></div>
+        </div>
+        <div id="autoPlanResult" class="m3-card p-4 hidden"></div>
+        <div class="m3-card p-4 space-y-2">
+          <h3 class="font-bold text-white">Personal orchestrator settings</h3>
+          <p class="text-xs text-slate-400">Set the private Worker URL and access key. Keep provider keys in Cloudflare secrets, never in this page.</p>
+          <input id="autoWorkerUrl" class="m3-input w-full p-2.5 text-sm" placeholder="https://your-worker.workers.dev">
+          <input id="autoAccessKey" type="password" class="m3-input w-full p-2.5 text-sm" placeholder="Personal access key (matches CREATORFLOW_ACCESS_KEY)">
+          <button id="autoSaveSettings" class="m3-btn-outline px-4 py-2 text-xs">Save connection settings</button>
+        </div>
+        <div class="m3-card p-4">
+          <h3 class="font-bold text-white mb-2">How the brain works</h3>
+          <div class="grid sm:grid-cols-3 gap-2 text-xs">
+            <div class="m3-card-high p-3"><b class="text-blue-300">1. Understand</b><p class="text-slate-400 mt-1">Classifies the goal, risk and required capabilities.</p></div>
+            <div class="m3-card-high p-3"><b class="text-violet-300">2. Orchestrate</b><p class="text-slate-400 mt-1">Selects model and specialist role per step.</p></div>
+            <div class="m3-card-high p-3"><b class="text-emerald-300">3. Execute safely</b><p class="text-slate-400 mt-1">Runs safe work and pauses before external side effects.</p></div>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function bindAutonomousEvents() {
+      const urlEl = document.getElementById("autoWorkerUrl");
+      const keyEl = document.getElementById("autoAccessKey");
+      if (!urlEl) return;
+      urlEl.value = workerBase();
+      keyEl.value = workerKey();
+      document.getElementById("autoSaveSettings").onclick = () => {
+        localStorage.setItem("cf_auto_worker_url", urlEl.value.trim().replace(/\/$/, ""));
+        localStorage.setItem("cf_auto_access_key", keyEl.value.trim());
+        showToast("Orchestrator connection settings saved on this device.");
+      };
+      document.getElementById("autoPlanBtn").onclick = async () => {
+        const task = document.getElementById("autoTaskInput").value.trim();
+        const base = (urlEl.value || "").trim().replace(/\/$/, "");
+        const key = keyEl.value.trim();
+        const result = document.getElementById("autoPlanResult");
+        const status = document.getElementById("autoStatus");
+        if (!task) return showToast("Describe a task first.");
+        if (!base || !key) return showToast("Set your Worker URL and personal access key first.");
+        status.textContent = "Planning with the AI orchestrator…";
+        result.classList.remove("hidden");
+        result.innerHTML = '<p class="text-sm text-blue-300">Thinking, routing and building a safe execution plan…</p>';
+        try {
+          const response = await fetch(base + "/api/ai/orchestrate", {method:"POST", headers:{"Content-Type":"application/json","X-CreatorFlow-Key":key}, body:JSON.stringify({task,mode:document.getElementById("autoMode").value,strategy:document.getElementById("autoStrategy").value})});
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Orchestrator request failed");
+          window.creatorFlowLastPlan = data;
+          const steps = (data.plan?.steps || []).map((step,i)=>`<div class="m3-card-high p-3 flex gap-3"><div class="text-xs text-blue-300 font-bold">${i+1}</div><div class="min-w-0"><b class="text-sm text-white">${escapeHtml(step.title || step.agent || "Task")}</b><p class="text-xs text-slate-400 mt-1">${escapeHtml(step.description || "")}</p><p class="text-[11px] text-violet-300 mt-1">Agent: ${escapeHtml(step.agent || "Generalist")} · Model: ${escapeHtml(step.model || "Auto")}</p></div></div>`).join("");
+          result.innerHTML = `<div class="flex justify-between gap-2 items-center mb-3"><h3 class="font-bold text-white">Execution plan</h3><span class="text-xs ${data.requiresApproval?'text-amber-300':'text-emerald-300'}">${data.requiresApproval?'Approval required':'Safe plan'}</span></div><p class="text-sm text-slate-300 mb-3">${escapeHtml(data.plan?.summary || "Plan created.")}</p><div class="space-y-2">${steps}</div><div class="mt-4 flex flex-wrap gap-2"><button id="autoExecuteBtn" class="m3-btn-primary px-4 py-2 text-xs">${data.requiresApproval?'Approve & execute':'Execute plan'}</button><button id="autoCancelBtn" class="m3-btn-outline px-4 py-2 text-xs">Discard</button></div><p class="text-[11px] text-slate-500 mt-3">External publishing, messaging, purchases and destructive actions always require explicit approval. Planning does not itself perform those actions.</p>`;
+          document.getElementById("autoExecuteBtn").onclick = async (ev) => {
+            ev.currentTarget.disabled = true; ev.currentTarget.classList.add("opacity-50");
+            status.textContent = "Executing approved plan… (can take up to a minute)";
+            try {
+              const r = await fetch(base + "/api/ai/execute", {method:"POST",headers:{"Content-Type":"application/json","X-CreatorFlow-Key":key},body:JSON.stringify({planId:data.planId,approved:true})});
+              const out = await r.json(); if(!r.ok) throw new Error(out.error || "Execution failed");
+              result.insertAdjacentHTML("beforeend", `<div class="m3-card-high p-3 mt-3"><b class="text-emerald-300 text-sm">Execution result</b><p class="text-xs text-slate-300 mt-1">${escapeHtml(out.result || "Task completed.")}</p></div>`);
+              status.textContent = "Execution finished.";
+            } catch(err) { status.textContent = err.message; }
+          };
+          document.getElementById("autoCancelBtn").onclick = () => { result.classList.add("hidden"); status.textContent="Plan discarded."; };
+          status.textContent = "Plan ready.";
+        } catch(err) { result.innerHTML = `<p class="text-sm text-red-300">${escapeHtml(err.message)}</p>`; status.textContent="Could not create plan."; }
+      };
+    }
+
+    function render() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle("nav-active", active);
+      });
+      document.querySelectorAll(".mob-tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("text-slate-400", !active);
+        const pill = btn.querySelector(".mob-pill");
+        if (pill) pill.classList.toggle("nav-active", active);
+      });
+
+      const main = document.getElementById("appMain");
+      if (state.activeTab === "dashboards") main.innerHTML = renderDashboards();
+      else if (state.activeTab === "autonomous") main.innerHTML = renderAutonomous();
+      else if (state.activeTab === "aichats") main.innerHTML = renderAiChats();
+      else if (state.activeTab === "workflows") main.innerHTML = renderWorkflows();
+      else if (state.activeTab === "growth") main.innerHTML = renderGrowthLab();
+      else if (state.activeTab === "upload") main.innerHTML = renderUploadHub();
+      else main.innerHTML = renderGitHubHost();
+
+      if (window.lucide) window.lucide.createIcons();
+      bindEvents();
+      if (state.activeTab === "autonomous") bindAutonomousEvents();
+      if (state.activeTab === "dashboards") drawChart();
+    }
+
+    // Global static listeners
+    document.querySelectorAll(".tab-btn, .mob-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("syncNowBtn").addEventListener("click", syncFromWorker);
+    document.getElementById("runWorkflowTopBtn").addEventListener("click", () => triggerGitHubWorkflow("auto-grow-and-upload.yml", "Auto-Grow & Upload"));
+    document.getElementById("closeExportModalBtn").addEventListener("click", () => document.getElementById("exportModal").classList.add("hidden"));
+    document.getElementById("copyExportBtn").addEventListener("click", () => copyText(document.getElementById("exportModalContent").textContent, "Copied!"));
+    document.getElementById("exportModal").addEventListener("click", e => {
+      if (e.target.id === "exportModal") document.getElementById("exportModal").classList.add("hidden");
+    });
+
+    // User ID & Password Access Control
+    const AUTH_USERS_KEY = "creatorflow_users_v1";
+    const AUTH_SESSION_KEY = "creatorflow_session_v1";
+    let authMode = "login";
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function getUsersMap() {
+      const defaults = { admin: simpleHash("creator123") };
+      try {
+        const raw = localStorage.getItem(AUTH_USERS_KEY);
+        return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveUsersMap(map) {
+      try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    function setLoggedInUser(userId) {
+      const gate = document.getElementById("authGate");
+      const badge = document.getElementById("currentUserBadge");
+      if (userId) {
+        try { localStorage.setItem(AUTH_SESSION_KEY, userId); } catch (e) {}
+        if (badge) badge.textContent = userId;
+        if (gate) gate.classList.add("hidden");
+      } else {
+        try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+        if (gate) gate.classList.remove("hidden");
+      }
+    }
+
+    const authModeLoginBtn = document.getElementById("authModeLoginBtn");
+    const authModeRegisterBtn = document.getElementById("authModeRegisterBtn");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authErrorMsg = document.getElementById("authErrorMsg");
+    const authForm = document.getElementById("authForm");
+    const togglePwdBtn = document.getElementById("togglePwdBtn");
+
+    function updateAuthModeUI() {
+      const isLogin = authMode === "login";
+      authModeLoginBtn.className = isLogin ? "flex-1 py-1.5 rounded-full text-xs font-bold nav-active" : "flex-1 py-1.5 rounded-full text-xs font-bold text-slate-400";
+      authModeRegisterBtn.className = !isLogin ? "flex-1 py-1.5 rounded-full text-xs font-bold nav-active" : "flex-1 py-1.5 rounded-full text-xs font-bold text-slate-400";
+      authSubmitBtn.textContent = isLogin ? "Sign In to Workspace" : "Create Account & Sign In";
+      authErrorMsg.classList.add("hidden");
+    }
+
+    authModeLoginBtn.addEventListener("click", () => { authMode = "login"; updateAuthModeUI(); });
+    authModeRegisterBtn.addEventListener("click", () => { authMode = "register"; updateAuthModeUI(); });
+    togglePwdBtn.addEventListener("click", () => {
+      const inp = document.getElementById("authPassword");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    authForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const uid = (document.getElementById("authUserId").value || "").trim().toLowerCase();
+      const pwd = document.getElementById("authPassword").value || "";
+      if (!uid || pwd.length < 4) {
+        authErrorMsg.textContent = "Enter a User ID and password (min 4 characters).";
+        authErrorMsg.classList.remove("hidden");
+        return;
+      }
+      const users = getUsersMap();
+      if (authMode === "register") {
+        users[uid] = simpleHash(pwd);
+        saveUsersMap(users);
+        setLoggedInUser(uid);
+        showToast("Account created & signed in as " + uid);
+      } else {
+        if (users[uid] && users[uid] === simpleHash(pwd)) {
+          setLoggedInUser(uid);
+          showToast("Welcome back, " + uid + "!");
+        } else {
+          authErrorMsg.textContent = "Invalid User ID or Password.";
+          authErrorMsg.classList.remove("hidden");
+        }
+      }
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", () => {
+      setLoggedInUser(null);
+      showToast("Signed out");
+    });
+
+    try {
+      const existingSession = localStorage.getItem(AUTH_SESSION_KEY);
+      if (existingSession) setLoggedInUser(existingSession);
+    } catch (e) {}
+
+    render();
+    tryLoadHostedJson();
+  </script>
+</body>
+</html>
