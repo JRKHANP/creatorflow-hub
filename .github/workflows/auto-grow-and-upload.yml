@@ -1,0 +1,38 @@
+name: Auto-Grow & Multi-Platform Upload
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  grow-and-post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install pillow edge-tts playwright && playwright install chromium
+      - name: Optimize Script, Render Video & Auto-Upload
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          CREATORFLOW_ACCESS_KEY: ${{ secrets.CREATORFLOW_ACCESS_KEY }}
+          YT_AUTH_JSON: ${{ secrets.YT_AUTH_JSON }}
+          FB_AUTH_JSON: ${{ secrets.FB_AUTH_JSON }}
+          IG_AUTH_JSON: ${{ secrets.IG_AUTH_JSON }}
+        run: python scripts/auto_optimize_and_upload.py
+      - name: Save execution log
+        run: |
+          git config user.name "CreatorFlow Bot"
+          git config user.email "bot@creatorflow.local"
+          git add data/logs.json
+          git diff --staged --quiet || git commit -m "chore: log auto-grow and upload run"
+          git push
